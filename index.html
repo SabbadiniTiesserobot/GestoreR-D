@@ -180,10 +180,10 @@ main.pc { max-width: 1400px; }
 .pc-copia { display: inline-flex; align-items: center; justify-content: center; }
 .pc-copia svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .pc-intesta {
-  margin-top: 12px; padding: 0 12px; font-size: 11px; font-weight: 600; letter-spacing: .06em;
+  margin-top: 12px; padding: 0 12px 0 30px; font-size: 11px; font-weight: 600; letter-spacing: .06em;
   text-transform: uppercase; color: var(--faint);
 }
-.pc-riga { padding: 9px 12px; border-top: 1px solid var(--border); cursor: pointer; font-size: 14px; }
+.pc-riga { position: relative; padding: 9px 12px 9px 30px; border-top: 1px solid var(--border); cursor: pointer; font-size: 14px; }
 .pc-riga:first-child { border-top: 0; }
 .pc-riga:hover { background: var(--bg); }
 .pc-riga:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -204,6 +204,62 @@ main.pc { max-width: 1400px; }
 .pc-stato.fatto { color: var(--muted); }
 .pc-riga.stornata > :not(select, button, input, .pc-azioni) { text-decoration: line-through; color: var(--faint); }
 .pc-riga.stornata .pc-note { text-decoration: none; }
+
+/* Trascinare le righe: la maniglia a sinistra, la riga che vola col puntatore, lo spazio
+   tratteggiato dove finirà, il mese di arrivo acceso, i mesi vuoti tratteggiati. */
+.pc-maniglia {
+  position: absolute; left: 5px; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 34px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  color: var(--faint); opacity: .5; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.pc-maniglia svg { width: 10px; height: 16px; fill: currentColor; }
+.pc-riga:hover .pc-maniglia { opacity: 1; }
+.pc-maniglia:hover { background: var(--bg); color: var(--accent); }
+body.pc-trascinando, body.pc-trascinando * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+.pc-riga.trascinata { display: none; }
+.pc-volante {
+  position: fixed; z-index: 60; margin: 0; pointer-events: none; box-sizing: border-box;
+  background: var(--panel); border: 1.5px solid var(--accent); border-radius: 10px;
+  box-shadow: var(--ombra), 0 2px 6px rgba(20, 24, 29, .12);
+  transform: scale(1.012); transition: transform .12s;
+}
+.pc-volante .pc-maniglia { opacity: 1; color: var(--accent); }
+.pc-volante.atterra { transform: none; transition: left .15s ease-out, top .15s ease-out, transform .15s; }
+.pc-volante-dove {
+  position: absolute; top: -12px; left: 22px; padding: 2px 10px; border-radius: 999px; white-space: nowrap;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .02em; text-decoration: none !important;
+  background: var(--panel); color: var(--accent); border: 1.5px solid var(--accent);
+}
+.pc-volante.altro-mese .pc-volante-dove { background: var(--accent); color: var(--on-accent); }
+.pc-volante.atterra .pc-volante-dove { opacity: 0; transition: opacity .1s; }
+.pc-spazio { position: relative; overflow: hidden; transition: height .16s ease-out; }
+.pc-spazio-dentro {
+  position: absolute; inset: 5px 8px; border: 2px dashed var(--accent); border-radius: 8px;
+  background: rgba(15, 143, 125, .09);
+}
+.pc-spazio.uscente .pc-spazio-dentro { opacity: 0; transition: opacity .12s; }
+.pc-spazio + .pc-riga { border-top: 0; }
+.pc-mese.destinazione h2 { color: var(--accent); }
+/* Mentre si trascina conta solo il mese di arrivo: il filetto del mese attuale si spegne. */
+body.pc-trascinando .pc-mese.corrente:not(.destinazione) .pc-gruppo { border-color: var(--border); box-shadow: none; }
+.pc-mese.destinazione .pc-gruppo { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+/* L'altezza minima vale per tutti i gruppi mentre si trascina: un gruppo vuoto in cui
+   entra lo spazio non deve prima stringersi e poi crescere, o il mese sotto si sposta. */
+body.pc-trascinando .pc-gruppo { min-height: 44px; position: relative; }
+.pc-gruppo.senza-righe { border-style: dashed; background: transparent; }
+.pc-gruppo.senza-righe::after {
+  content: "Trascina qui per spostarlo in questo mese"; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 12.5px; color: var(--faint);
+}
+.pc-mese.fantasma { margin-top: 10px; }
+.pc-mese.fantasma h2 { color: var(--faint); }
+.pc-mese.fantasma.destinazione h2 { color: var(--accent); }
+@keyframes pc-arrivata { from { background: rgba(15, 143, 125, .22); } to { background: transparent; } }
+.pc-riga.appena-spostata { animation: pc-arrivata 1.4s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .pc-spazio, .pc-volante, .pc-volante.atterra { transition: none; }
+  .pc-riga.appena-spostata { animation: none; }
+}
 @media (max-width: 760px) {
   .pc-intesta { display: none; }
   .pc-riga {
